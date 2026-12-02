@@ -224,6 +224,96 @@ describe('MOSProxy pipeline', () => {
         expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/')
     })
 
+    it.each([
+        ['headers', { status: 402, headers: { 'Content-Type': 'text/html' }, body: '<p>paywall</p>' }],
+        ['cookies', { status: 402, cookies: ['other=1; Path=/'], body: '<p>paywall</p>' }],
+        ['headers and cookies', { status: 200, headers: {}, cookies: [], body: null }],
+    ])('keeps the anonymous session cookie when the workflow replaces the response with %s', async (_, http) => {
+        const originFetcher = MockFetcher(() => htmlResponse('<p/>', { status: 200 }))
+        const apiFetcher = MockFetcher(() =>
+            decisionsResponse({
+                identity: { identifier: 'anon-xyz', isAuthenticated: false, authType: 'anonymous', jwtClaims: {} },
+                surfaceBehavior: { http },
+            }),
+        )
+
+        const proxy = new MOSProxyBuilder()
+            .withConfig(baseConfig)
+            .withOriginFetcher(originFetcher)
+            .withApiFetcher(apiFetcher)
+            .withHtmlRewriter(new PassthroughHtmlRewriter())
+            .build()
+
+        const response = await proxy.handle(new Request('https://proxy.example.com/article'))
+        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/')
+    })
+
+    it("lets the workflow's own anonymous session cookie win", async () => {
+        const originFetcher = MockFetcher(() => htmlResponse('<p/>', { status: 200 }))
+        const apiFetcher = MockFetcher(() =>
+            decisionsResponse({
+                identity: { identifier: 'anon-xyz', isAuthenticated: false, authType: 'anonymous', jwtClaims: {} },
+                surfaceBehavior: { http: { status: 200, cookies: ['anon-session=; Max-Age=0; Path=/'], body: '<p/>' } },
+            }),
+        )
+
+        const proxy = new MOSProxyBuilder()
+            .withConfig(baseConfig)
+            .withOriginFetcher(originFetcher)
+            .withApiFetcher(apiFetcher)
+            .withHtmlRewriter(new PassthroughHtmlRewriter())
+            .build()
+
+        const response = await proxy.handle(new Request('https://proxy.example.com/article'))
+        expect(response.headers.getSetCookie()).toEqual(['anon-session=; Max-Age=0; Path=/'])
+    })
+
+    it('sets the anonymous session cookie once when the workflow keeps the headers', async () => {
+        const originFetcher = MockFetcher(() => htmlResponse('<p/>', { status: 200 }))
+        const apiFetcher = MockFetcher(() =>
+            decisionsResponse({
+                identity: { identifier: 'anon-xyz', isAuthenticated: false, authType: 'anonymous', jwtClaims: {} },
+                surfaceBehavior: { http: { status: 402, body: '<p>paywall</p>' } },
+            }),
+        )
+
+        const proxy = new MOSProxyBuilder()
+            .withConfig(baseConfig)
+            .withOriginFetcher(originFetcher)
+            .withApiFetcher(apiFetcher)
+            .withHtmlRewriter(new PassthroughHtmlRewriter())
+            .build()
+
+        const response = await proxy.handle(new Request('https://proxy.example.com/article'))
+        expect(response.headers.getSetCookie()).toEqual(['anon-session=anon-xyz; Path=/'])
+    })
+
+    it('keeps a cookie a custom persist adds to the origin response in place', async () => {
+        // A bodyless page, so persist is handed the origin response itself
+        const originFetcher = MockFetcher(
+            () => new Response(null, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
+        )
+        const apiFetcher = MockFetcher(() =>
+            decisionsResponse({ surfaceBehavior: { http: { status: 402, headers: {}, body: '<p>paywall</p>' } } }),
+        )
+
+        const proxy = new MOSProxyBuilder()
+            .withConfig(baseConfig)
+            .withOriginFetcher(originFetcher)
+            .withApiFetcher(apiFetcher)
+            .withHtmlRewriter(new PassthroughHtmlRewriter())
+            .withIdentityProvider({
+                persist: ({ response }) => {
+                    response.headers.append('Set-Cookie', 'custom-id=abc; Path=/')
+                    return response
+                },
+            })
+            .build()
+
+        const response = await proxy.handle(new Request('https://proxy.example.com/article'))
+        expect(response.headers.getSetCookie()).toEqual(['custom-id=abc; Path=/'])
+    })
+
     it('prefers authenticated identity when both identity cookies are present', async () => {
         const originFetcher = MockFetcher(() => htmlResponse('<p/>', { status: 200 }))
         const apiFetcher = MockFetcher(() => decisionsResponse())
