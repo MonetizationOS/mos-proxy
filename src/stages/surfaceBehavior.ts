@@ -1,3 +1,4 @@
+import { parseSetCookie } from 'cookie'
 import { statusAllowsBody } from '../http'
 import type { SurfaceDecisionResponse } from '../types'
 
@@ -6,6 +7,7 @@ type ReturnImmediately = boolean
 export default function handleSurfaceBehavior(
     response: Response,
     surfaceDecisions: SurfaceDecisionResponse,
+    originCookies: string[] = response.headers.getSetCookie(),
 ): [Response, ReturnImmediately] {
     const http = surfaceDecisions.surfaceBehavior?.http
     if (!http || Object.keys(http).length === 0) {
@@ -47,6 +49,14 @@ export default function handleSurfaceBehavior(
         http.addCookies.forEach((cookie) => {
             headers.append('Set-Cookie', cookie)
         })
+    }
+
+    // Identity cookies added since the origin response survive, unless the workflow set one of the same name
+    const names = new Set(headers.getSetCookie().map((cookie) => parseSetCookie(cookie).name))
+    for (const cookie of response.headers.getSetCookie()) {
+        if (!originCookies.includes(cookie) && !names.has(parseSetCookie(cookie).name)) {
+            headers.append('Set-Cookie', cookie)
+        }
     }
 
     if ('status' in http && http.status) {

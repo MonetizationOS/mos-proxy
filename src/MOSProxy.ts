@@ -180,6 +180,8 @@ export class MOSProxy {
             }
 
             stage = 'surface-decisions'
+            // Before persist, which can add cookies to this response in place
+            const originCookies = rewrittenResponse.headers.getSetCookie()
             const [modifiedResponse, surfaceDecisions] = await getSurfaceDecisions(
                 ctx,
                 request,
@@ -198,7 +200,7 @@ export class MOSProxy {
 
             // Stage 4: surface behavior (HTTP-level)
             stage = 'surface-behavior'
-            const [surfaceDecisionResponse, returnImmediately] = handleSurfaceBehavior(modifiedResponse, surfaceDecisions)
+            const [surfaceDecisionResponse, returnImmediately] = handleSurfaceBehavior(modifiedResponse, surfaceDecisions, originCookies)
             if (returnImmediately) {
                 return done(surfaceDecisionResponse)
             }
