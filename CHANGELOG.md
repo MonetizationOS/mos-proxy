@@ -1,5 +1,11 @@
 # @monetizationos/proxy
 
+## 1.11.2
+
+### Patch Changes
+
+- [#55](https://github.com/MonetizationOS/mos-proxy/pull/55) [`a8ad437`](https://github.com/MonetizationOS/mos-proxy/commit/a8ad43790c5ec6d3466d59f92e0a5ba5986d74d1) Thanks [@benney](https://github.com/benney)! - The anonymous session cookie the proxy sets for a new visitor is kept when a surface workflow replaces the response with `headers` or `cookies`, which used to drop it and make an anonymous reader a new identity on every request. A cookie of the same name set by the workflow still wins.
+
 ## 1.11.1
 
 ### Patch Changes
