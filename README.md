@@ -43,7 +43,7 @@ export default {
 
 ## Pipeline
 
-1. Custom endpoint routing (`/mos-endpoints/*` → MOS API)
+1. Custom endpoint routing (`/mos-endpoints/*` → MOS API, and `/mos-endpoints/namespaces/<appId>/*` → an app's endpoints)
 2. Origin fetch
 3. Link rewriting and `<meta>` extraction
 4. Surface decisions

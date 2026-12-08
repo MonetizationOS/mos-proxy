@@ -22,7 +22,12 @@ export default async function customEndpointRequest(
     target.protocol = config.mosHost.protocol
     target.host = config.mosHost.host
     target.port = config.mosHost.port
-    target.pathname = `/api/v1/envs/${config.mosEnvironment}/endpoints/${requestUrl.pathname.slice(prefix.length).replace(/^\//, '')}`
+    const path = requestUrl.pathname.slice(prefix.length).replace(/^\//, '')
+    // An app's endpoints live in a namespace named after the app, which the API addresses with the same segment
+    const namespaced = path.match(/^namespaces\/([^/]+)\/(.*)$/)
+    target.pathname = namespaced
+        ? `/api/v1/envs/${config.mosEnvironment}/namespaces/${namespaced[1]}/endpoints/${namespaced[2]}`
+        : `/api/v1/envs/${config.mosEnvironment}/endpoints/${path}`
 
     const identity = await (identityProvider?.resolve ?? defaultResolveIdentity)({ request, config, logger })
     const clientMetadata = clientMetadataProvider?.build(request) ?? {}

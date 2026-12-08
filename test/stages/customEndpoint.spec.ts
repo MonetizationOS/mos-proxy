@@ -68,6 +68,18 @@ describe('customEndpointRequest', () => {
         expect(await sent.text()).toBe('payload')
     })
 
+    it.each([
+        ['/mos-endpoints/namespaces/my-app/foo/bar?x=1', '/api/v1/envs/env_test/namespaces/my-app/endpoints/foo/bar?x=1'],
+        ['/mos-endpoints/namespaces/my-app/', '/api/v1/envs/env_test/namespaces/my-app/endpoints/'],
+        ['/mos-endpoints/foo/namespaces/my-app/bar', '/api/v1/envs/env_test/endpoints/foo/namespaces/my-app/bar'],
+    ])('routes %s to %s', async (path, expected) => {
+        const fetcher = MockFetcher((req) => new Response(null, { status: 200, headers: { 'x-target': req.url } }))
+
+        const response = await customEndpointRequest(ctx(baseConfig), new Request(`https://proxy.example.com${path}`), null, null, fetcher)
+
+        expect(response!.headers.get('x-target')).toBe(`https://api.monetizationos.com${expected}`)
+    })
+
     it('falls back to the default prefix when mosEndpointsPrefix is omitted', async () => {
         const fetcher = MockFetcher((req) => new Response(null, { status: 200, headers: { 'x-target': req.url } }))
         const { mosEndpointsPrefix: _omit, ...rest } = rawBaseConfig
