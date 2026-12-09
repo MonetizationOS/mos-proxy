@@ -221,7 +221,7 @@ describe('MOSProxy pipeline', () => {
             .build()
 
         const response = await proxy.handle(new Request('https://proxy.example.com/article'))
-        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/')
+        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
     })
 
     it.each([
@@ -245,7 +245,7 @@ describe('MOSProxy pipeline', () => {
             .build()
 
         const response = await proxy.handle(new Request('https://proxy.example.com/article'))
-        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/')
+        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
     })
 
     it("lets the workflow's own anonymous session cookie win", async () => {
@@ -285,7 +285,7 @@ describe('MOSProxy pipeline', () => {
             .build()
 
         const response = await proxy.handle(new Request('https://proxy.example.com/article'))
-        expect(response.headers.getSetCookie()).toEqual(['anon-session=anon-xyz; Path=/'])
+        expect(response.headers.getSetCookie()).toEqual(['anon-session=anon-xyz; Path=/; Max-Age=31536000; Secure; SameSite=Lax'])
     })
 
     it('keeps a cookie a custom persist adds to the origin response in place', async () => {
@@ -646,7 +646,7 @@ describe('MOSProxy identity provider', () => {
             .build()
 
         const response = await proxy.handle(new Request('https://proxy.example.com/article'))
-        expect(response.headers.getSetCookie()).not.toContain('anon-session=anon-xyz; Path=/')
+        expect(response.headers.getSetCookie()).not.toContain('anon-session=anon-xyz; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
     })
 
     it('omitted methods fall back to the built-in defaults (resolve override only)', async () => {
@@ -668,7 +668,7 @@ describe('MOSProxy identity provider', () => {
             .build()
 
         const response = await proxy.handle(new Request('https://proxy.example.com/article'))
-        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/')
+        expect(response.headers.getSetCookie()).toContain('anon-session=anon-xyz; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
     })
 
     it('fails open when a custom resolve throws: returns origin response and skips decisions', async () => {
@@ -726,7 +726,7 @@ describe('MOSProxy identity provider', () => {
         const response = await proxy.handle(new Request('https://proxy.example.com/article'))
 
         expect(response.status).toBe(200)
-        expect(response.headers.getSetCookie()).not.toContain('anon-session=anon-xyz; Path=/')
+        expect(response.headers.getSetCookie()).not.toContain('anon-session=anon-xyz; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
         expect(events).toContainEqual(
             expect.objectContaining({
                 level: 'warn',

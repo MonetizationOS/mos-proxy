@@ -77,6 +77,10 @@ export const defaultResolveIdentity = (args: ResolveIdentityArgs): Identity =>
         createAnonymousIdentifierFallback: args.config.createAnonymousIdentifierFallback,
     })
 
+// Without an expiry the cookie lasts only as long as the browser keeps its session, which varies by browser. Not HttpOnly:
+// sites read it from page scripts.
+const ANONYMOUS_SESSION_COOKIE_ATTRIBUTES = `Path=/; Max-Age=${60 * 60 * 24 * 365}; Secure; SameSite=Lax`
+
 export const defaultPersistIdentity = (args: PersistIdentityArgs): Response => {
     const { resolved, decisions, response, request, config } = args
     const identifier = decisions.identity?.identifier
@@ -98,7 +102,7 @@ export const defaultPersistIdentity = (args: PersistIdentityArgs): Response => {
     }
 
     const headers = new Headers(response.headers)
-    headers.append('Set-Cookie', `${config.anonymousSessionCookieName}=${identifier}; Path=/`)
+    headers.append('Set-Cookie', `${config.anonymousSessionCookieName}=${identifier}; ${ANONYMOUS_SESSION_COOKIE_ATTRIBUTES}`)
     return new Response(response.body, {
         status: response.status,
         statusText: response.statusText,

@@ -36,7 +36,7 @@ const ctx = (configOverrides: { createAnonymousIdentifierFallback?: boolean } = 
     logger: silentLogger,
 })
 
-const anonymousCookie = (identifier: string) => `anon-session=${identifier}; Path=/`
+const anonymousCookie = (identifier: string) => `anon-session=${identifier}; Path=/; Max-Age=31536000; Secure; SameSite=Lax`
 
 const run = async (pipelineCtx: PipelineContext, request: Request, apiResponse: SurfaceDecisionResponse) => {
     const apiFetcher = MockFetcher(() => new Response(JSON.stringify(apiResponse), { status: 200 }))

@@ -160,7 +160,7 @@ describe('defaultPersistIdentity', () => {
             logger: silentLogger,
         })
 
-        expect(updated.headers.getSetCookie()).toContain('anon-session=anon-from-api; Path=/')
+        expect(updated.headers.getSetCookie()).toContain('anon-session=anon-from-api; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
         expect(await updated.text()).toBe('body')
     })
 
@@ -208,7 +208,7 @@ describe('defaultPersistIdentity', () => {
             logger: silentLogger,
         })
 
-        expect(updated.headers.getSetCookie()).toContain('anon-session=anon-from-fallback; Path=/')
+        expect(updated.headers.getSetCookie()).toContain('anon-session=anon-from-fallback; Path=/; Max-Age=31536000; Secure; SameSite=Lax')
         expect(await updated.text()).toBe('body')
     })
 
