@@ -43,7 +43,7 @@ export default {
 
 ## Pipeline
 
-1. Custom endpoint routing (`/mos-endpoints/*` → MOS API, and `/mos-namespaces/<appId>/endpoints/*` → an app's endpoints)
+1. Custom endpoint routing (`/mos-endpoints/*` → MOS API, and `/mos-namespaces/<appId>/endpoints/*` → an app's endpoints, prefix set by `mosNamespacesPrefix`)
 2. Origin fetch
 3. Link rewriting and `<meta>` extraction
 4. Surface decisions
@@ -59,6 +59,7 @@ Optional fields on `MOSConfigInput`:
 | Field | Description |
 | --- | --- |
 | `mosEndpointsPrefix` | Path prefix routed to the MonetizationOS endpoint proxy. Default: `/mos-endpoints/`. |
+| `mosNamespacesPrefix` | Path prefix routed to an app's endpoints, as `<prefix><appId>/endpoints/<path>`. Default: `/mos-namespaces/`. |
 | `surfaceDecisionsIgnorePaths` | Comma-separated regex patterns. Matching request pathnames skip the surface-decisions call. |
 | `surfaceDecisionsCookies` | Comma-separated regex patterns. Matching cookies from the incoming request and the origin `Set-Cookie` headers are forwarded to the surface-decisions API as `http.cookies` (`Record<string, string>`). Origin values win when the same name appears in both. Omitted when unset or when no cookies match. |
 | `createAnonymousIdentifierFallback` | When `true` (default), JWT surface-decision requests ask MonetizationOS to mint an anonymous identifier if JWT auth fails. |

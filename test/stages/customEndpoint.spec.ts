@@ -96,6 +96,22 @@ describe('customEndpointRequest', () => {
         expect(response!.headers.get('x-target')).toBe('https://api.monetizationos.com/api/v1/envs/env_test/endpoints/hello')
     })
 
+    it('routes app endpoints under mosNamespacesPrefix', async () => {
+        const fetcher = MockFetcher((req) => new Response(null, { status: 200, headers: { 'x-target': req.url } }))
+
+        const response = await customEndpointRequest(
+            ctx(normalizeMOSConfig({ ...rawBaseConfig, mosNamespacesPrefix: '/apps' })),
+            new Request('https://proxy.example.com/apps/my-app/endpoints/hello'),
+            null,
+            null,
+            fetcher,
+        )
+
+        expect(response!.headers.get('x-target')).toBe(
+            'https://api.monetizationos.com/api/v1/envs/env_test/namespaces/my-app/endpoints/hello',
+        )
+    })
+
     it('preserves the API host port and protocol when mosHost specifies them', async () => {
         const fetcher = MockFetcher((req) => new Response(null, { status: 200, headers: { 'x-target': req.url } }))
 

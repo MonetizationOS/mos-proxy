@@ -12,7 +12,7 @@ export default async function customEndpointRequest(
 ): Promise<Response | null> {
     const { config, logger } = ctx
     const requestUrl = new URL(request.url)
-    const endpointsPath = apiEndpointsPath(requestUrl.pathname, config.mosEndpointsPrefix)
+    const endpointsPath = apiEndpointsPath(requestUrl.pathname, config.mosEndpointsPrefix, config.mosNamespacesPrefix)
     if (endpointsPath === null) {
         return null
     }
@@ -34,13 +34,15 @@ export default async function customEndpointRequest(
 }
 
 // An app's endpoints live in a namespace named after the app, so the proxy mirrors the API's namespaced path
-function apiEndpointsPath(pathname: string, prefix: string): string | null {
-    const appEndpoint = pathname.match(/^\/mos-namespaces\/([^/]+)\/endpoints\/(.*)$/)
-    if (appEndpoint) {
-        return `namespaces/${appEndpoint[1]}/endpoints/${appEndpoint[2]}`
+function apiEndpointsPath(pathname: string, endpointsPrefix: string, namespacesPrefix: string): string | null {
+    if (pathname.startsWith(namespacesPrefix)) {
+        const appEndpoint = pathname.slice(namespacesPrefix.length).match(/^\/?([^/]+)\/endpoints\/(.*)$/)
+        if (appEndpoint) {
+            return `namespaces/${appEndpoint[1]}/endpoints/${appEndpoint[2]}`
+        }
     }
-    if (pathname.startsWith(prefix)) {
-        return `endpoints/${pathname.slice(prefix.length).replace(/^\//, '')}`
+    if (pathname.startsWith(endpointsPrefix)) {
+        return `endpoints/${pathname.slice(endpointsPrefix.length).replace(/^\//, '')}`
     }
     return null
 }
