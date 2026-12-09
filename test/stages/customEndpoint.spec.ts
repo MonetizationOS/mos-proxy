@@ -24,11 +24,11 @@ const clientMetadataProvider: ClientMetadataProvider = { build: vi.fn() }
 const identityProvider: IdentityProvider = { resolve: vi.fn() }
 
 describe('customEndpointRequest', () => {
-    it('returns null for paths outside the prefix', async () => {
+    it.each(['/other/thing', '/mos-namespaces/my-app/other'])('returns null for %s', async (path) => {
         const fetcher = MockFetcher(() => new Response('should not be called', { status: 500 }))
         const result = await customEndpointRequest(
             ctx(baseConfig),
-            new Request('https://proxy.example.com/other/thing'),
+            new Request(`https://proxy.example.com${path}`),
             identityProvider,
             clientMetadataProvider,
             fetcher,
@@ -69,9 +69,9 @@ describe('customEndpointRequest', () => {
     })
 
     it.each([
-        ['/mos-endpoints/namespaces/my-app/foo/bar?x=1', '/api/v1/envs/env_test/namespaces/my-app/endpoints/foo/bar?x=1'],
-        ['/mos-endpoints/namespaces/my-app/', '/api/v1/envs/env_test/namespaces/my-app/endpoints/'],
-        ['/mos-endpoints/foo/namespaces/my-app/bar', '/api/v1/envs/env_test/endpoints/foo/namespaces/my-app/bar'],
+        ['/mos-namespaces/my-app/endpoints/foo/bar?x=1', '/api/v1/envs/env_test/namespaces/my-app/endpoints/foo/bar?x=1'],
+        ['/mos-namespaces/my-app/endpoints/', '/api/v1/envs/env_test/namespaces/my-app/endpoints/'],
+        ['/mos-endpoints/namespaces/my-app/bar', '/api/v1/envs/env_test/endpoints/namespaces/my-app/bar'],
     ])('routes %s to %s', async (path, expected) => {
         const fetcher = MockFetcher((req) => new Response(null, { status: 200, headers: { 'x-target': req.url } }))
 
