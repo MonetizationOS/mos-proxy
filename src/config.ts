@@ -2,6 +2,7 @@ import { consoleLogger, type MOSProxyLogCode, type MOSProxyLogger } from './logg
 import type { MOSConfigInput } from './types'
 
 const DEFAULT_ENDPOINTS_PREFIX = '/mos-endpoints/'
+const DEFAULT_NAMESPACES_PREFIX = '/mos-namespaces/'
 
 function parseCommaSeparatedRegexPatterns(
     value: string | undefined,
@@ -40,6 +41,7 @@ export interface MOSConfig {
     mosSecretKey: string
     mosEnvironment: string
     mosEndpointsPrefix: string
+    mosNamespacesPrefix: string
     anonymousSessionCookieName: string
     authenticatedUserJwtCookieName: string
     injectScriptUrl: string | undefined
@@ -72,6 +74,7 @@ export function normalizeMOSConfig(config: MOSConfigInput, logger: MOSProxyLogge
         mosSecretKey: config.mosSecretKey,
         mosEnvironment: `${secretKeyParts[1] ?? ''}_${secretKeyParts[2] ?? ''}`,
         mosEndpointsPrefix: config.mosEndpointsPrefix || DEFAULT_ENDPOINTS_PREFIX,
+        mosNamespacesPrefix: config.mosNamespacesPrefix || DEFAULT_NAMESPACES_PREFIX,
         anonymousSessionCookieName: config.anonymousSessionCookieName,
         authenticatedUserJwtCookieName: config.authenticatedUserJwtCookieName,
         injectScriptUrl: config.injectScriptUrl,
