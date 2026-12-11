@@ -751,6 +751,7 @@ describe('custom authenticated API routes', () => {
         '/surface-decisions',
         '/access-checks',
         '/counter-updates',
+        '/signals',
     ])('forwards matching %s request', async (path) => {
         const proxy = new MOSProxyBuilder()
             .withConfig(baseConfig)
