@@ -192,7 +192,8 @@ export class MOSProxyBuilder {
     /**
      * Add an additional route which, when matched by an incoming request, will be forwarded to the MonetizationOS API
      * with authentication handled by the configured identity provider.
-     * This is in addition to the default `/mos-api/offer-redemptions` route.
+     * This is in addition to the default `POST` routes for `/mos-api/offer-redemptions`, `/mos-api/access-checks`,
+     * `/mos-api/surface-decisions`, `/mos-api/counter-updates`, and `/mos-api/signals`.
      */
     withMosAuthenticatedApiRoutes(...routes: MosAuthenticatedApiRoute[]): this {
         this._additionalAuthenticatedApiRoutes.push(...routes)
@@ -249,6 +250,11 @@ export class MOSProxyBuilder {
                     matchPath: '/mos-api/counter-updates',
                     method: 'POST',
                     mosPath: '/api/v1/counter-updates',
+                },
+                {
+                    matchPath: '/mos-api/signals',
+                    method: 'POST',
+                    mosPath: '/api/v1/signals',
                 },
             ],
         }
