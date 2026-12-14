@@ -125,6 +125,8 @@ export interface MOSConfigInput {
     mosSecretKey: string
     /** Path prefix routed to the MonetizationOS endpoint proxy. Default: `/mos-endpoints/`. */
     mosEndpointsPrefix?: string
+    /** Path prefix routed to an app's endpoints, as `<prefix><appId>/endpoints/<path>`. Default: `/mos-namespaces/`. */
+    mosNamespacesPrefix?: string
     /** Cookie name storing the anonymous session id. */
     anonymousSessionCookieName: string
     /** Cookie name storing the authenticated user JWT. */
