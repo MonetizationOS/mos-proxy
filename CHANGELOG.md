@@ -1,5 +1,15 @@
 # @monetizationos/proxy
 
+## 1.12.0
+
+### Minor Changes
+
+- [#57](https://github.com/MonetizationOS/mos-proxy/pull/57) [`66198c5`](https://github.com/MonetizationOS/mos-proxy/commit/66198c5ac7f24187846a4cd97a74d13e6ece4037) Thanks [@benney](https://github.com/benney)! - Requests under `<mosNamespacesPrefix><appId>/endpoints/` now reach the endpoints an app installed, which live in the app's namespace. `mosNamespacesPrefix` defaults to `/mos-namespaces/`. Requests under `mosEndpointsPrefix` still reach the default namespace.
+
+### Patch Changes
+
+- [#58](https://github.com/MonetizationOS/mos-proxy/pull/58) [`7890b43`](https://github.com/MonetizationOS/mos-proxy/commit/7890b43706cbdb4522f647e6c0c861f303368775) Thanks [@benney](https://github.com/benney)! - The anonymous session cookie the proxy sets for a new visitor now expires after a year and is `Secure` and `SameSite=Lax`. It used to have no expiry, so how long it lasted depended on whether the browser restored its session.
+
 ## 1.11.2
 
 ### Patch Changes
