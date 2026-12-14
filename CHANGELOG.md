@@ -1,5 +1,11 @@
 # @monetizationos/proxy
 
+## 1.13.0
+
+### Minor Changes
+
+- [#60](https://github.com/MonetizationOS/mos-proxy/pull/60) [`863794f`](https://github.com/MonetizationOS/mos-proxy/commit/863794f26892d51f5791f54eb6da24f828c9356d) Thanks [@callumjenkins](https://github.com/callumjenkins)! - The proxy forwards `POST /mos-api/signals` to the MonetizationOS signals endpoint by default, with the API key, as it does for offer redemptions, access checks, surface decisions, and counter updates. HTML experiences with tagged buttons post each click to that path, so a proxy built with the defaults now records clicks without adding the route through `withMosAuthenticatedApiRoutes`.
+
 ## 1.12.0
 
 ### Minor Changes
